@@ -25,6 +25,11 @@ class UnsafeSQL(Exception):
     """The query was refused before it reached the database."""
 
 
+class UnparsableSQL(UnsafeSQL):
+    """Refused because it could not be parsed. Usually a plain syntax error (e.g. a column name with a
+    space but no quotes), not an attack, so the Candidate Generator treats it as an error to fix."""
+
+
 @dataclass(frozen=True)
 class Policy:
     """What one database allows. Column names are compared in lower case."""
@@ -59,7 +64,7 @@ def check_sql(sql: str, policy: Policy = BIRD_POLICY) -> exp.Expression:
     try:
         trees = [t for t in sqlglot.parse(sql, read="sqlite") if t is not None]
     except ParseError as e:
-        raise UnsafeSQL(f"could not parse the SQL: {str(e)[:120]}") from e
+        raise UnparsableSQL(f"could not parse the SQL: {str(e)[:120]}") from e
 
     if len(trees) != 1:
         raise UnsafeSQL(f"expected exactly one statement, got {len(trees)}")
@@ -143,5 +148,5 @@ def run_safe(db: Path, sql: str, policy: Policy = BIRD_POLICY) -> SafeResult:
     return SafeResult(rows=rows, truncated=truncated)
 
 
-__all__ = ["Policy", "BIRD_POLICY", "UnsafeSQL", "SafeResult", "check_sql", "masked_positions",
+__all__ = ["Policy", "BIRD_POLICY", "UnsafeSQL", "UnparsableSQL", "SafeResult", "check_sql", "masked_positions",
            "run_safe", "QueryTimeout"]

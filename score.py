@@ -43,8 +43,9 @@ def main(path: str):
     print(f"  {'OVERALL':<12} {pct([r['correct'] for r in scored])}")
     print("  outcomes:", dict(Counter(r["status"] for r in scored)))
     tokens = [r["prompt_tokens"] + r["output_tokens"] for r in scored if r.get("prompt_tokens") is not None]
+    calls = [r.get("llm_calls", 1) for r in scored]          # baseline runs have no llm_calls: always 1
     if tokens:
-        print(f"  LLM calls / question: 1   tokens / question: {sum(tokens) / len(tokens):,.0f}")
+        print(f"  LLM calls / question: {sum(calls) / len(calls):.1f}   tokens / question: {sum(tokens) / len(tokens):,.0f}")
     print(f"  details -> {out}")
 
 

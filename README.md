@@ -5,7 +5,8 @@
 Querent is a multi-agent text-to-SQL system, built on free LLMs and measured on the
 [BIRD Mini-Dev](https://huggingface.co/datasets/birdsql/bird_mini_dev) benchmark (2026 update).
 
-> 🚧 **Work in progress.** The benchmark harness and the one-call baseline are done. The agents are being built now.
+> 🚧 **Work in progress.** Done: benchmark harness, one-call baselines, safety layer, and the LangGraph skeleton
+> (CHESS's four agents wired end to end as placeholders). Next: the real Candidate Generator and Unit Tester.
 
 ## Plan
 
@@ -29,8 +30,12 @@ using BIRD's official fixed prompt for the baseline:
 | Model | System | Accuracy | LLM calls / question |
 |---|---|---|---|
 | Gemini 3.5 Flash-Lite | One LLM call | **39.3%** (59/150) | 1 |
-| GPT-OSS 120B (Groq) | One LLM call | running | 1 |
+| GPT-OSS 120B (Groq) | One LLM call | **37.3%** (56/150) | 1 |
 | Both | **Querent agents** | in progress | — |
+
+**Safety:** 0 of 21 SQL attacks got through (writes, stacked statements, ATTACH/PRAGMA/VACUUM INTO,
+`load_extension`, blocked and masked columns, huge and endless queries). All 500 BIRD gold queries pass the
+safety check unchanged. Run `.venv/bin/python -m pytest tests/ -v`.
 
 ## Run it
 
@@ -40,6 +45,7 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 echo 'GEMINI_API_KEY=...' > .env                     # and/or GROQ_API_KEY=...
 .venv/bin/python baseline.py --model gemini          # one-call baseline, resumable
 .venv/bin/python score.py runs/baseline_gemini_dev.jsonl
+.venv/bin/python run_querent.py --model gemini --limit 5   # the agent graph
 ```
 
 ## Credits
